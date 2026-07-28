@@ -21,10 +21,6 @@ final class Webhook
 {
     public const SIGNATURE_HEADER = 'X-Mailer-Signature';
 
-    public function __construct(private readonly ?Client $client = null)
-    {
-    }
-
     /**
      * Constant-time check that `$signature` matches `$rawBody` under `$signingKey`.
      */

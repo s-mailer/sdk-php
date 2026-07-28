@@ -2,13 +2,3 @@ parameters:
     level: 6
     paths:
         - src
-    ignoreErrors:
-        # Scaffold: resources hold the Client for the HTTP calls they will make
-        # once their stub methods are implemented. Remove when they are.
-        -
-            message: '#Property SMailer\\[A-Za-z]+::\$client is never read, only written\.#'
-            paths:
-                - src/Balance.php
-                - src/Channel.php
-                - src/Message.php
-                - src/Webhook.php

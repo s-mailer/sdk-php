@@ -2,12 +2,12 @@
 
 PHP SDK for the [S-Mailer](https://mailer.smartek.co.mz) API — send messages across SMS, email, WhatsApp and more, list sent/received messages, check your balance, and verify webhooks.
 
-> **Status: early scaffold.** The package structure, webhook verification, and CI are in place; the HTTP resource methods are being implemented. APIs may change before `1.0.0`.
+> **Status: pre-1.0.** All resource methods are implemented; the API may still change before `1.0.0`.
 
 ## Requirements
 
 - PHP 8.1+
-- A [PSR-18](https://www.php-fig.org/psr/psr-18/) HTTP client and [PSR-17](https://www.php-fig.org/psr/psr-17/) factories (e.g. Guzzle)
+- A [PSR-18](https://www.php-fig.org/psr/psr-18/) HTTP client and [PSR-17](https://www.php-fig.org/psr/psr-17/) factories (e.g. Guzzle). They are auto-discovered via [`php-http/discovery`](https://docs.php-http.org/en/latest/discovery.html); you can also inject your own (see [Configuration](#configuration)).
 
 ## Installation
 
@@ -71,6 +71,24 @@ $profile  = $mailer->balance->profile();   // includes webhook_signing_key
 $channels = $mailer->channels->list();     // public senders + your private ones (authenticated)
 ```
 
+## Configuration
+
+Pass a third `$options` array to tune the client:
+
+```php
+$mailer = new \SMailer\Client('CLT-XXXXXXXX', 'your-api-secret', [
+    'baseUrl'    => 'https://api.mailer.smartek.co.mz', // override the API host
+    'maxRetries' => 2,                                  // retry 429/5xx/network (default 2)
+
+    // Inject your own PSR-18 client / PSR-17 factories instead of auto-discovery:
+    // 'httpClient'     => $psr18Client,
+    // 'requestFactory' => $psr17RequestFactory,
+    // 'streamFactory'  => $psr17StreamFactory,
+]);
+```
+
+Retries use an exponential backoff and honour a `Retry-After` header on `429`.
+
 ## Webhooks
 
 S-Mailer signs every webhook it sends with `X-Mailer-Signature: hex(HMAC-SHA256(webhook_signing_key, raw_body))`. Your `webhook_signing_key` comes from `GET /api/v1/client` (`$mailer->balance->profile()`). **Verify over the raw request body, before decoding it.**
@@ -92,16 +110,32 @@ Two payload shapes are delivered, distinguished by their fields:
 
 ## Errors
 
-Non-2xx responses raise a `\SMailer\Exception\SMailerException` (or a specific subclass) carrying the API `error` code and HTTP `status_code`, including:
+Non-2xx responses raise a `\SMailer\Exception\SMailerException` subclass carrying the API `error` code (`->errorCode`) and HTTP status (`->statusCode`):
 
-| Status | `error`                | Meaning                              |
-|--------|------------------------|--------------------------------------|
-| 401    | `AUTHENTICATION_FAILED`| Missing/invalid credentials          |
-| 403    | `FORBIDDEN`            | Suspended, or key lacks permission   |
-| 400    | `BAD_REQUEST` / `VALIDATION_ERROR` | Invalid request          |
-| 402    | `INSUFFICIENT_TOKENS`  | Balance too low                      |
-| 404    | `NOT_FOUND`            | Not found / not yours                |
-| 429    | `RATE_LIMIT_EXCEEDED`  | Rate limited (see `Retry-After`)     |
+| Status | Exception (`\SMailer\Exception\…`) | `error`                            |
+|--------|------------------------------------|------------------------------------|
+| 401    | `AuthenticationException`          | `AUTHENTICATION_FAILED`            |
+| 403    | `ForbiddenException`               | `FORBIDDEN`                        |
+| 400    | `BadRequestException` / `ValidationException` | `BAD_REQUEST` / `VALIDATION_ERROR` |
+| 402    | `InsufficientTokensException`      | `INSUFFICIENT_TOKENS`             |
+| 404    | `NotFoundException`                | `NOT_FOUND`                       |
+| 429    | `RateLimitException` (`->retryAfter`) | `RATE_LIMIT_EXCEEDED`          |
+| 5xx    | `ServerException`                  | `INTERNAL_SERVER_ERROR`           |
+
+Network/transport failures raise `NetworkException`.
+
+```php
+use SMailer\Exception\InsufficientTokensException;
+use SMailer\Exception\RateLimitException;
+
+try {
+    $mailer->messages->send([/* ... */]);
+} catch (InsufficientTokensException $e) {
+    // top up the account
+} catch (RateLimitException $e) {
+    sleep($e->retryAfter ?? 1);
+}
+```
 
 ## License
 

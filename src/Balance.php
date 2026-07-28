@@ -4,13 +4,9 @@ declare(strict_types=1);
 
 namespace SMailer;
 
-use SMailer\Exception\SMailerException;
-
 /**
  * Balance resource. There is no dedicated balance endpoint — the token balance is
  * read from `GET /api/v1/client`, which this resource wraps for convenience.
- *
- * NOTE: initial scaffold — method body to be implemented.
  */
 final class Balance
 {
@@ -23,17 +19,18 @@ final class Balance
      */
     public function get(): int
     {
-        throw new SMailerException('Not implemented yet');
+        return (int) ($this->profile()['token_balance'] ?? 0);
     }
 
     /**
-     * Full client profile (`GET /api/v1/client`), including `token_balance` and
-     * `webhook_signing_key`.
+     * Full client profile (`GET /api/v1/client`): `client_id`, `is_active`,
+     * `token_balance`, `created_at`, and `webhook_signing_key` (null when webhook
+     * signing is not configured server-side).
      *
      * @return array<string, mixed>
      */
     public function profile(): array
     {
-        throw new SMailerException('Not implemented yet');
+        return $this->client->transport()->request('GET', '/client');
     }
 }

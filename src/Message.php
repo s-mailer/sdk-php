@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace SMailer;
 
-use SMailer\Exception\SMailerException;
-
 /**
  * Message resource: send, list, fetch, retrigger, and delete messages.
  *
@@ -16,8 +14,6 @@ use SMailer\Exception\SMailerException;
  * - `GET    /api/v1/message/{id}`
  * - `POST   /api/v1/message/{id}/retrigger`
  * - `DELETE /api/v1/message/{id}`
- *
- * NOTE: initial scaffold — method bodies to be implemented.
  */
 final class Message
 {
@@ -28,63 +24,76 @@ final class Message
     /**
      * Send a message to one or more recipients.
      *
-     * @param array<string, mixed> $params channel/provider/sender, recipient(s),
-     *                                      content or content_template, campaign_id,
-     *                                      webhook_url.
-     * @return array<string, mixed>
+     * The `$params` map is forwarded as the JSON body and mirrors the API:
+     * `sender` (or `channel` + `provider`), `recipient` and/or `recipients`,
+     * `content` or `content_template`, plus optional `campaign_id` and
+     * `webhook_url`. Each `recipients` element is either a plain address string
+     * or a map with a `phone`/`email`/`value` key and an optional `data` map for
+     * template substitutions.
+     *
+     * @param array<string, mixed> $params
+     * @return array<string, mixed> SendMessageResponse (message_id, external_id,
+     *                               status, sender, recipients_count,
+     *                               total_cost_tokens, created_at)
      */
     public function send(array $params): array
     {
-        throw new SMailerException('Not implemented yet');
+        return $this->client->transport()->request('POST', '/send', null, $params);
     }
 
     /**
      * List sent messages (paginated; filter by status/channel).
      *
      * @param array{limit?: int, offset?: int, status?: string, channel?: string} $query
-     * @return array<string, mixed>
+     * @return array<string, mixed> `{ messages: OutboundMessageSummary[], pagination }`
      */
     public function listOutbound(array $query = []): array
     {
-        throw new SMailerException('Not implemented yet');
+        return $this->client->transport()->request('GET', '/messages/outbound', $query);
     }
 
     /**
      * List received messages (paginated).
      *
      * @param array{limit?: int, offset?: int} $query
-     * @return array<string, mixed>
+     * @return array<string, mixed> `{ messages: InboundMessageSummary[], pagination }`
      */
     public function listInbound(array $query = []): array
     {
-        throw new SMailerException('Not implemented yet');
+        return $this->client->transport()->request('GET', '/messages/inbound', $query);
     }
 
     /**
-     * Fetch a single message (outbound or inbound) by UUID.
+     * Fetch a single message (outbound or inbound) by UUID. Inspect `direction`
+     * to tell them apart.
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> GetMessageResponse
      */
     public function get(string $id): array
     {
-        throw new SMailerException('Not implemented yet');
+        return $this->client->transport()->request('GET', '/message/' . rawurlencode($id));
     }
 
     /**
-     * Retrigger a locked (unpaid) inbound message: charge and re-deliver it.
+     * Retrigger a locked (unpaid) inbound message: charge the inbound cost and
+     * re-deliver its full payload to your webhook.
      *
-     * @return array<string, mixed>
+     * @return array<string, mixed> RetriggerMessageResponse (success, charged,
+     *                               delivered_to, token_balance, ...)
      */
     public function retrigger(string $id): array
     {
-        throw new SMailerException('Not implemented yet');
+        return $this->client->transport()->request('POST', '/message/' . rawurlencode($id) . '/retrigger');
     }
 
     /**
-     * Delete a message (outbound or inbound) by UUID.
+     * Delete a message (outbound, or a paid inbound) by UUID. Deleting a locked
+     * (unpaid) inbound is refused by the API with a 400.
      */
     public function delete(string $id): bool
     {
-        throw new SMailerException('Not implemented yet');
+        $response = $this->client->transport()->request('DELETE', '/message/' . rawurlencode($id));
+
+        return (bool) ($response['deleted'] ?? true);
     }
 }
