@@ -1,0 +1,40 @@
+{
+    "name": "s-mailer/sdk",
+    "description": "PHP SDK for the S-Mailer API — send messages, manage webhooks, and more",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["s-mailer", "sms", "email", "whatsapp", "messaging", "sdk", "api"],
+    "homepage": "https://mailer.smartek.co.mz",
+    "support": {
+        "issues": "https://github.com/s-mailer/sdk-php/issues",
+        "source": "https://github.com/s-mailer/sdk-php"
+    },
+    "require": {
+        "php": ">=8.1",
+        "psr/http-client": "^1.0",
+        "psr/http-factory": "^1.0",
+        "psr/http-message": "^1.1 || ^2.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.5",
+        "phpstan/phpstan": "^1.11",
+        "guzzlehttp/guzzle": "^7.8"
+    },
+    "suggest": {
+        "guzzlehttp/guzzle": "A PSR-18 HTTP client and PSR-17 factories (recommended default transport)"
+    },
+    "autoload": {
+        "psr-4": { "SMailer\\": "src/" }
+    },
+    "autoload-dev": {
+        "psr-4": { "SMailer\\Tests\\": "tests/" }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "stan": "phpstan analyse"
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable"
+}
