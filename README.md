@@ -71,6 +71,30 @@ $profile  = $mailer->balance->profile();   // includes webhook_signing_key
 $channels = $mailer->channels->list();     // public senders + your private ones (authenticated)
 ```
 
+### WhatsApp advanced (media, buttons, reactions)
+
+For WhatsApp senders only. Text is billed at the outbound cost; media/buttons/reactions at the advanced cost.
+
+```php
+$sender = 'whatsapp-co1-1a2b3c4d';
+$to     = '+258841234567';
+
+$mailer->whatsapp->sendText($sender, $to, 'Hello 👋');
+
+// Host media anywhere publicly reachable, then pass the URL.
+$mailer->whatsapp->sendMedia($sender, $to, [
+    'kind' => 'image', 'url' => 'https://cdn.example.com/promo.jpg', 'filename' => 'promo.jpg',
+], caption: 'Our new catalogue');
+
+$res = $mailer->whatsapp->sendButtons($sender, $to, 'Confirm your appointment?', [
+    ['id' => 'yes', 'title' => 'Yes'],
+    ['id' => 'no',  'title' => 'No'],
+], footer: 'S-Mailer');
+
+// React to a message (outbound or inbound); '' removes the reaction.
+$mailer->whatsapp->react($sender, $res['message_id'], '👍');
+```
+
 ## Configuration
 
 Pass a third `$options` array to tune the client:

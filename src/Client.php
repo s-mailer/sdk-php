@@ -35,6 +35,7 @@ final class Client
     public readonly Message $messages;
     public readonly Balance $balance;
     public readonly Channel $channels;
+    public readonly Whatsapp $whatsapp;
     public readonly Webhook $webhooks;
 
     private ?Transport $transport = null;
@@ -58,6 +59,7 @@ final class Client
         $this->messages = new Message($this);
         $this->balance = new Balance($this);
         $this->channels = new Channel($this);
+        $this->whatsapp = new Whatsapp($this);
         $this->webhooks = new Webhook();
     }
 
