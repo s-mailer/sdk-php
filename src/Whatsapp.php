@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace SMailer;
 
 /**
- * WhatsApp advanced resource: rich messages (text / media / buttons) and
- * reactions, for WhatsApp senders only.
+ * WhatsApp advanced resource: rich messages (text / media / buttons / location /
+ * contact) and reactions, for WhatsApp senders only.
  *
  * Maps to:
  * - `POST /api/v1/whatsapp/messages`
@@ -20,8 +20,9 @@ final class Whatsapp
 
     /**
      * Send a rich WhatsApp message. `$params` is forwarded as the JSON body and
-     * mirrors the API — `type` selects the variant (`text` | `media` | `buttons`),
-     * plus `sender_id` and `recipient`. Prefer the typed helpers below.
+     * mirrors the API — `type` selects the variant (`text` | `media` | `buttons` |
+     * `location` | `contact`), plus `sender_id` and `recipient`. Prefer the typed
+     * helpers below.
      *
      * @param array<string, mixed> $params
      * @return array<string, mixed> WhatsappSendResponse (message_id, external_id,
@@ -88,6 +89,45 @@ final class Whatsapp
         }
 
         return $this->send($params);
+    }
+
+    /**
+     * Send a location pin. Latitude must be within [-90, 90] and longitude within
+     * [-180, 180].
+     *
+     * @return array<string, mixed> WhatsappSendResponse
+     */
+    public function sendLocation(string $senderId, string $recipient, float $latitude, float $longitude, ?string $title = null): array
+    {
+        $params = [
+            'type' => 'location',
+            'sender_id' => $senderId,
+            'recipient' => $recipient,
+            'latitude' => $latitude,
+            'longitude' => $longitude,
+        ];
+        if ($title !== null) {
+            $params['title'] = $title;
+        }
+
+        return $this->send($params);
+    }
+
+    /**
+     * Share a contact card. `phone` is E.164 and becomes the card's tap-to-chat
+     * number.
+     *
+     * @param array{name: string, phone: string, organization?: string} $contact
+     * @return array<string, mixed> WhatsappSendResponse
+     */
+    public function sendContact(string $senderId, string $recipient, array $contact): array
+    {
+        return $this->send([
+            'type' => 'contact',
+            'sender_id' => $senderId,
+            'recipient' => $recipient,
+            'contact' => $contact,
+        ]);
     }
 
     /**

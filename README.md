@@ -71,9 +71,9 @@ $profile  = $mailer->balance->profile();   // includes webhook_signing_key
 $channels = $mailer->channels->list();     // public senders + your private ones (authenticated)
 ```
 
-### WhatsApp advanced (media, buttons, reactions)
+### WhatsApp advanced (media, buttons, location, contact, reactions)
 
-For WhatsApp senders only. Text is billed at the outbound cost; media/buttons/reactions at the advanced cost.
+For WhatsApp senders only. Text is billed at the outbound cost; media/buttons/location/contact/reactions at the advanced cost.
 
 ```php
 $sender = 'whatsapp-co1-1a2b3c4d';
@@ -90,6 +90,14 @@ $res = $mailer->whatsapp->sendButtons($sender, $to, 'Confirm your appointment?',
     ['id' => 'yes', 'title' => 'Yes'],
     ['id' => 'no',  'title' => 'No'],
 ], footer: 'S-Mailer');
+
+// Location pin.
+$mailer->whatsapp->sendLocation($sender, $to, -25.9655, 32.5832, title: 'Smartek HQ');
+
+// Contact card (phone is E.164; becomes the card's tap-to-chat number).
+$mailer->whatsapp->sendContact($sender, $to, [
+    'name' => 'John Doe', 'phone' => '+258841112222', 'organization' => 'Acme Lda',
+]);
 
 // React to a message (outbound or inbound); '' removes the reaction.
 $mailer->whatsapp->react($sender, $res['message_id'], '👍');
