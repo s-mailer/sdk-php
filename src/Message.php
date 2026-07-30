@@ -34,7 +34,7 @@ final class Message
      * @param array<string, mixed> $params
      * @return array<string, mixed> SendMessageResponse (message_id, external_id,
      *                               status, sender, recipients_count,
-     *                               total_cost_tokens, created_at)
+     *                               total_outbound_cost_tokens, created_at)
      */
     public function send(array $params): array
     {

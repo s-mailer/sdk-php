@@ -45,7 +45,7 @@ $result = $mailer->messages->send([
     // 'campaign_id' => 'promo-2026',
     // 'webhook_url' => 'https://your-app.com/webhooks/status',
 ]);
-// => ['message_id' => ..., 'external_id' => ..., 'total_cost_tokens' => ...]
+// => ['message_id' => ..., 'external_id' => ..., 'total_outbound_cost_tokens' => ...]
 ```
 
 ### List and fetch messages

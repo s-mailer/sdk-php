@@ -26,7 +26,7 @@ final class Whatsapp
      *
      * @param array<string, mixed> $params
      * @return array<string, mixed> WhatsappSendResponse (message_id, external_id,
-     *                               status, sender, provider_message_id, cost_tokens)
+     *                               status, sender, provider_message_id, outbound_cost_tokens)
      */
     public function send(array $params): array
     {
