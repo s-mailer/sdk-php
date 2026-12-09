@@ -30,7 +30,7 @@ use SMailer\Http\Transport;
  */
 final class Client
 {
-    public const DEFAULT_BASE_URL = 'https://api.mailer.smartek.co.mz';
+    public const DEFAULT_BASE_URL = 'https://api.mailer.technology';
 
     public readonly Message $messages;
     public readonly Balance $balance;

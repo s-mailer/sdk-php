@@ -1,6 +1,6 @@
 # S-Mailer PHP SDK
 
-PHP SDK for the [S-Mailer](https://mailer.smartek.co.mz) API — send messages across SMS, email, WhatsApp and more, list sent/received messages, check your balance, and verify webhooks.
+PHP SDK for the [S-Mailer](https://mailer.technology) API — send messages across SMS, email, WhatsApp and more, list sent/received messages, check your balance, and verify webhooks.
 
 > **Status: pre-1.0.** All resource methods are implemented; the API may still change before `1.0.0`.
 
@@ -23,7 +23,7 @@ composer require guzzlehttp/guzzle
 
 ## Authentication
 
-Every request authenticates with your `X-Client-ID` / `X-Client-Secret` pair. Find them in your [S-Mailer dashboard](https://mailer.smartek.co.mz).
+Every request authenticates with your `X-Client-ID` / `X-Client-Secret` pair. Find them in your [S-Mailer dashboard](https://mailer.technology).
 
 ```php
 $mailer = new \SMailer\Client('CLT-XXXXXXXX', 'your-api-secret');
@@ -109,7 +109,7 @@ Pass a third `$options` array to tune the client:
 
 ```php
 $mailer = new \SMailer\Client('CLT-XXXXXXXX', 'your-api-secret', [
-    'baseUrl'    => 'https://api.mailer.smartek.co.mz', // override the API host
+    'baseUrl'    => 'https://api.mailer.technology', // override the API host
     'maxRetries' => 2,                                  // retry 429/5xx/network (default 2)
 
     // Inject your own PSR-18 client / PSR-17 factories instead of auto-discovery:

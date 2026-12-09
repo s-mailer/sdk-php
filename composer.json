@@ -4,7 +4,7 @@
     "type": "library",
     "license": "MIT",
     "keywords": ["s-mailer", "sms", "email", "whatsapp", "messaging", "sdk", "api"],
-    "homepage": "https://mailer.smartek.co.mz",
+    "homepage": "https://mailer.technology",
     "support": {
         "issues": "https://github.com/s-mailer/sdk-php/issues",
         "source": "https://github.com/s-mailer/sdk-php"
